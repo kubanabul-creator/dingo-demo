@@ -3,8 +3,8 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Отчёт по команде — демо</title>
-<meta name="robots" content="noindex">
+<meta name="robots" content="noindex, nofollow">
+<title>Dingo — отчёт по команде</title>
 <style>
   :root {
     --font-anthropic-sans: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
@@ -15,15 +15,22 @@
     --cds-font-size-caption: 12.5px; --cds-font-size-body: 14px; --cds-font-size-title: 22px; --cds-font-weight-medium: 550;
     --cds-gap-sm: 8px; --cds-gap-md: 12px; --cds-gap-lg: 18px; --cds-pad-md: 14px; --cds-pad-lg: 20px; --cds-pad-xl: 28px;
   }
-  @media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) { --color-bg: #0e1328; } }
-  :root[data-theme="dark"] { --color-bg: #0e1328; }
-  html, body { margin: 0; background: #f4f6fe; font-family: var(--font-anthropic-sans); font-size: 14px; }
-  .demo-bar { background: #3e63f5; color: #fff; text-align: center; padding: 6px 16px; font: 13px system-ui, sans-serif; }
+  html, body { margin: 0; background: #f4f6fe; font-family: var(--font-anthropic-sans); font-size: 14px; color: #1a2142; }
+  #lock { min-height: 100vh; display: grid; place-items: center; padding: 16px; box-sizing: border-box; }
+  #lock form { background: #fff; border-radius: 16px; box-shadow: 0 8px 24px rgba(30,45,110,.08); padding: 28px; width: 100%; max-width: 340px; display: grid; gap: 12px; box-sizing: border-box; }
+  #lock h1 { margin: 0; font-size: 20px; }
+  #lock p { margin: 0; color: #6b7394; font-size: 13px; }
+  #lock input { font: inherit; padding: 10px 12px; border: 1px solid #d5daea; border-radius: 10px; }
+  #lock input:focus { outline: 2px solid #3e63f5; border-color: #3e63f5; }
+  #lock button { font: inherit; font-weight: 600; padding: 10px; border: 0; border-radius: 10px; background: #3e63f5; color: #fff; cursor: pointer; }
+  #lock button:disabled { opacity: .6; }
+  #lock .err { color: #e03131; min-height: 1.2em; }
+  [hidden] { display: none !important; }
 </style>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/d3/7.9.0/d3.min.js"></script>
 <script>
-  // Замена движка Claude: те же вызовы dash.*, но данные вымышленные и лежат прямо в странице
-  window.DEMO = {"managers": [{"manager": "Менеджер Один", "leads_active": 96, "tasks_open": 52, "tasks_overdue": 18, "overdue_max_days": 9, "tasks_done_yday": 27, "tasks_done_7d": 120, "msgs_out_yday": 34, "stage_moves_yday": 6, "leads_no_task": 4, "chats_unanswered": 1, "plan_tasks": 25, "plan_msgs": 30, "plan_moves": 5}, {"manager": "Менеджер Два", "leads_active": 81, "tasks_open": 47, "tasks_overdue": 11, "overdue_max_days": 6, "tasks_done_yday": 14, "tasks_done_7d": 88, "msgs_out_yday": 22, "stage_moves_yday": 3, "leads_no_task": 7, "chats_unanswered": 3, "plan_tasks": 25, "plan_msgs": 30, "plan_moves": 5}, {"manager": "Менеджер Три", "leads_active": 73, "tasks_open": 40, "tasks_overdue": 25, "overdue_max_days": 14, "tasks_done_yday": 9, "tasks_done_7d": 61, "msgs_out_yday": 12, "stage_moves_yday": 2, "leads_no_task": 9, "chats_unanswered": 2, "plan_tasks": 25, "plan_msgs": 30, "plan_moves": 5}], "daily": [{"date": "2026-11-20", "overdue": 119, "tasks_done": 16, "msgs_out": 60, "msgs_in": 66, "stage_moves": 4}, {"date": "2026-11-21", "overdue": 114, "tasks_done": 8, "msgs_out": 8, "msgs_in": 9, "stage_moves": 0}, {"date": "2026-11-22", "overdue": 116, "tasks_done": 3, "msgs_out": 6, "msgs_in": 5, "stage_moves": 3}, {"date": "2026-11-23", "overdue": 116, "tasks_done": 14, "msgs_out": 50, "msgs_in": 30, "stage_moves": 12}, {"date": "2026-11-24", "overdue": 116, "tasks_done": 13, "msgs_out": 87, "msgs_in": 61, "stage_moves": 5}, {"date": "2026-11-25", "overdue": 113, "tasks_done": 32, "msgs_out": 75, "msgs_in": 62, "stage_moves": 4}, {"date": "2026-11-26", "overdue": 116, "tasks_done": 30, "msgs_out": 60, "msgs_in": 28, "stage_moves": 7}, {"date": "2026-11-27", "overdue": 110, "tasks_done": 29, "msgs_out": 89, "msgs_in": 33, "stage_moves": 8}, {"date": "2026-11-28", "overdue": 110, "tasks_done": 3, "msgs_out": 8, "msgs_in": 13, "stage_moves": 2}, {"date": "2026-11-29", "overdue": 112, "tasks_done": 8, "msgs_out": 10, "msgs_in": 5, "stage_moves": 1}, {"date": "2026-11-30", "overdue": 111, "tasks_done": 15, "msgs_out": 70, "msgs_in": 70, "stage_moves": 5}, {"date": "2026-12-01", "overdue": 114, "tasks_done": 13, "msgs_out": 74, "msgs_in": 38, "stage_moves": 11}, {"date": "2026-12-02", "overdue": 118, "tasks_done": 29, "msgs_out": 62, "msgs_in": 45, "stage_moves": 11}, {"date": "2026-12-03", "overdue": 121, "tasks_done": 26, "msgs_out": 58, "msgs_in": 44, "stage_moves": 7}], "funnel": [{"stage": "Найти контакт", "leads": 64}, {"stage": "Новый", "leads": 48}, {"stage": "Недозвон", "leads": 31}, {"stage": "Написали в WhatsApp", "leads": 42}, {"stage": "Разговор был", "leads": 27}, {"stage": "Думает / перезвонить", "leads": 19}, {"stage": "Согласен", "leads": 12}, {"stage": "Успешно реализовано", "leads": 7}], "issues": [{"kind": "Чат без ответа", "lead": "Объект А", "lead_id": 0, "stage": "Написали в WhatsApp", "manager": "Менеджер Один", "detail": "Клиент написал, ответа нет", "hours": 75, "url": "", "urgent": true}, {"kind": "Чат без ответа", "lead": "Объект Б", "lead_id": 0, "stage": "Написали в WhatsApp", "manager": "Менеджер Два", "detail": "Клиент написал, ответа нет", "hours": 52, "url": "", "urgent": true}, {"kind": "Чат без ответа", "lead": "Объект В", "lead_id": 0, "stage": "Согласен", "manager": "Менеджер Три", "detail": "Клиент написал, ответа нет", "hours": 2, "url": "", "urgent": false}, {"kind": "Чат без ответа", "lead": "Объект Г", "lead_id": 0, "stage": "Согласен", "manager": "Менеджер Один", "detail": "Клиент написал, ответа нет", "hours": 9, "url": "", "urgent": false}, {"kind": "Чат без ответа", "lead": "Объект Д", "lead_id": 0, "stage": "Разговор был", "manager": "Менеджер Два", "detail": "Клиент написал, ответа нет", "hours": 20, "url": "", "urgent": false}, {"kind": "Чат без ответа", "lead": "Объект Е", "lead_id": 0, "stage": "Думает / перезвонить", "manager": "Менеджер Три", "detail": "Клиент написал, ответа нет", "hours": 52, "url": "", "urgent": true}, {"kind": "Тёплая сделка без задачи", "lead": "Объект Ж", "lead_id": 0, "stage": "Согласен", "manager": "Менеджер Один", "detail": "Нет следующего шага", "hours": 9, "url": "", "urgent": false}, {"kind": "Тёплая сделка без задачи", "lead": "Объект З", "lead_id": 0, "stage": "Недозвон", "manager": "Менеджер Два", "detail": "Нет следующего шага", "hours": 2, "url": "", "urgent": false}, {"kind": "Тёплая сделка без задачи", "lead": "Объект И", "lead_id": 0, "stage": "Думает / перезвонить", "manager": "Менеджер Три", "detail": "Нет следующего шага", "hours": 30, "url": "", "urgent": true}, {"kind": "Итог «уточнить» без задачи", "lead": "Объект К", "lead_id": 0, "stage": "Разговор был", "manager": "Менеджер Один", "detail": "В итоге звонка «уточнить», задачи нет", "hours": 5, "url": "", "urgent": false}, {"kind": "Итог «уточнить» без задачи", "lead": "Объект Л", "lead_id": 0, "stage": "Думает / перезвонить", "manager": "Менеджер Два", "detail": "В итоге звонка «уточнить», задачи нет", "hours": 5, "url": "", "urgent": false}, {"kind": "Согласен — нет следующего этапа", "lead": "Объект М", "lead_id": 0, "stage": "Недозвон", "manager": "Менеджер Три", "detail": "Объект согласился, дальше этапа нет", "hours": 20, "url": "", "urgent": false}, {"kind": "Согласен — нет следующего этапа", "lead": "Объект Н", "lead_id": 0, "stage": "Недозвон", "manager": "Менеджер Один", "detail": "Объект согласился, дальше этапа нет", "hours": 52, "url": "", "urgent": true}, {"kind": "Согласен — нет следующего этапа", "lead": "Объект О", "lead_id": 0, "stage": "Согласен", "manager": "Менеджер Два", "detail": "Объект согласился, дальше этапа нет", "hours": 75, "url": "", "urgent": true}, {"kind": "Согласен — нет следующего этапа", "lead": "Объект П", "lead_id": 0, "stage": "Разговор был", "manager": "Менеджер Три", "detail": "Объект согласился, дальше этапа нет", "hours": 30, "url": "", "urgent": true}], "questions": [{"to": "Менеджер Один", "topic": "Чаты без ответа", "text": "Добрый день! По объектам А и Б клиенты ждут ответа больше суток. Ответьте, пожалуйста, сегодня до обеда."}, {"to": "Менеджер Два", "topic": "Сделки без задачи", "text": "У вас 7 сделок без следующей задачи. Поставьте, пожалуйста, задачу на каждую: когда и что делаем дальше."}, {"to": "Менеджер Три", "topic": "Просрочки", "text": "25 просроченных задач, самая старая — 14 дней. Закройте или перенесите их сегодня, пожалуйста."}, {"to": "Вся команда", "topic": "После «Согласен»", "text": "4 объекта согласились, но дальше этапа нет. Давайте договоримся, что делаем после «Согласен»."}]};
+  // Замена движка Claude: те же вызовы dash.*, данные приходят после расшифровки
+  window.DATA = {};
   window.dash = (function () {
     const calcs = {}, draws = {};
     const api = {
@@ -31,9 +38,9 @@
       calc(id, o) { calcs[id] = o; },
       draw(id, fn) { if (fn) draws[id] = fn; else api.redraw(id); },
       data(id) {
-        if (DEMO[id]) return {status: 'ok', data: DEMO[id]};
-        if (calcs[id]) return {status: 'ok', data: calcs[id].fn(...calcs[id].inputs.map((i) => DEMO[i]))};
-        return {status: 'missing', data: []};
+        if (DATA[id]) return {status: 'ok', data: DATA[id]};
+        if (calcs[id]) return {status: 'ok', data: calcs[id].fn(...calcs[id].inputs.map((i) => DATA[i] || []))};
+        return {status: 'loading', data: []};
       },
       setLink() {},
       redraw(only) {
@@ -48,8 +55,16 @@
 </script>
 </head>
 <body>
-<div class="demo-bar">Демо-версия: все имена и цифры вымышленные, только для просмотра дизайна</div>
-<div id="dash-root">
+<div id="lock">
+  <form id="lock-form" autocomplete="on">
+    <h1>Отчёт по команде</h1>
+    <p>Данные зашифрованы. Введите пароль.</p>
+    <input id="pw" type="password" autocomplete="current-password" aria-label="Пароль" required autofocus>
+    <button id="pw-go" type="submit">Открыть</button>
+    <div class="err" id="pw-err" role="alert"></div>
+  </form>
+</div>
+<div id="dash-root" hidden>
 <style>
   /* Макет и цвета по прототипу FlowTask: лавандовый фон, белые карточки с мягкой тенью,
      основной синий, акценты — зелёный, оранжевый, фиолетовый, красный. --dr-teal = основной синий. */
@@ -362,7 +377,7 @@
     <details id="how">
       <summary>Как считается отчёт</summary>
       <ul>
-        <li>В рабочей версии данные каждый день собираются из CRM (только чтение): сделки, задачи, события за 14 дней.</li>
+        <li>Данные каждый день в 9:00 собирает скрипт из amoCRM (только чтение): сделки, задачи, события за 14 дней.</li>
         <li>«Просрочено» — открытая задача со сроком раньше момента сбора. Для прошлых дней — приблизительно: amoCRM не отдаёт точное время закрытия задачи, берётся время её последнего изменения.</li>
         <li>«Горит» — клиент ждёт ответа в WhatsApp больше суток или тёплая сделка осталась без задачи.</li>
         <li>«Чат без ответа» — последнее сообщение в чате от клиента, и прошло больше часа.</li>
@@ -700,6 +715,35 @@
 </script>
 
 </div>
-<script>dash.redraw(); window.addEventListener("resize", () => dash.redraw());</script>
+<script>
+  const b64 = (s) => Uint8Array.from(atob(s), (c) => c.charCodeAt(0));
+  async function unlock(pw) {
+    const r = await fetch('data.enc?v=' + Date.now(), {cache: 'no-store'});
+    if (!r.ok) throw new Error('Файл с данными не найден.');
+    const e = await r.json();
+    const base = await crypto.subtle.importKey('raw', new TextEncoder().encode(pw), 'PBKDF2', false, ['deriveKey']);
+    const key = await crypto.subtle.deriveKey({name: 'PBKDF2', salt: b64(e.salt), iterations: e.iter, hash: 'SHA-256'},
+      base, {name: 'AES-GCM', length: 256}, false, ['decrypt']);
+    let plain;
+    try { plain = await crypto.subtle.decrypt({name: 'AES-GCM', iv: b64(e.iv)}, key, b64(e.ct)); }
+    catch (x) { throw new Error('Неверный пароль.'); }
+    return JSON.parse(new TextDecoder().decode(plain));
+  }
+  document.getElementById('lock-form').addEventListener('submit', async (ev) => {
+    ev.preventDefault();
+    const btn = document.getElementById('pw-go'), err = document.getElementById('pw-err');
+    btn.disabled = true; btn.textContent = 'Проверяю…'; err.textContent = '';
+    try {
+      const d = await unlock(document.getElementById('pw').value);
+      Object.assign(DATA, d);
+      document.getElementById('lock').hidden = true;
+      document.getElementById('dash-root').hidden = false;
+      dash.redraw();
+      window.addEventListener('resize', () => dash.redraw());
+    } catch (x) {
+      err.textContent = x.message || 'Не удалось открыть.';
+    } finally { btn.disabled = false; btn.textContent = 'Открыть'; }
+  });
+</script>
 </body>
 </html>
