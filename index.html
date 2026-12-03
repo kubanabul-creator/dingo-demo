@@ -123,6 +123,67 @@
   .dr-top p b { color: var(--color-fg); font-variant-numeric: tabular-nums; }
   .dr-date { display: inline-flex; align-items: center; gap: 8px; padding: 8px 12px; border: 1px solid var(--color-border-line); border-radius: 10px; background: var(--color-panel); font-size: var(--cds-font-size-caption); white-space: nowrap; }
   .dr-date svg { width: 16px; height: 16px; color: var(--color-fg-muted); }
+  /* Выбор даты в стиле iOS / macOS */
+  .dr-datewrap { position: relative; }
+  button.dr-date { font: inherit; font-size: var(--cds-font-size-caption); color: var(--color-fg); cursor: pointer; transition: border-color .15s, box-shadow .15s; }
+  button.dr-date:hover { border-color: color-mix(in srgb, var(--dr-teal) 45%, var(--color-border-line)); }
+  button.dr-date[aria-expanded="true"] { border-color: var(--dr-teal); box-shadow: 0 0 0 3px color-mix(in srgb, var(--dr-teal) 18%, transparent); }
+  button.dr-date .chev { width: 12px; height: 12px; margin-left: 2px; transition: transform .2s; }
+  button.dr-date[aria-expanded="true"] .chev { transform: rotate(180deg); }
+  button.dr-date.busy { opacity: .6; cursor: progress; }
+  .dp { position: absolute; right: 0; top: calc(100% + 8px); z-index: 30; width: 304px; padding: 14px 12px 10px; border-radius: 16px;
+    background: color-mix(in srgb, var(--color-panel) 93%, transparent); -webkit-backdrop-filter: blur(28px) saturate(180%); backdrop-filter: blur(28px) saturate(180%);
+    border: 1px solid color-mix(in srgb, var(--color-fg) 9%, transparent); box-shadow: 0 2px 6px rgba(0,0,0,.06), 0 18px 48px rgba(20,30,80,.22);
+    transform-origin: top right; animation: dp-in .18s cubic-bezier(.2,.9,.3,1.2); color: var(--color-fg);
+    font-family: -apple-system, BlinkMacSystemFont, "SF Pro Text", var(--font-anthropic-sans); user-select: none; }
+  .dp[hidden] { display: none; }
+  @keyframes dp-in { from { opacity: 0; transform: scale(.94) translateY(-4px); } to { opacity: 1; transform: none; } }
+  .dp-head { display: flex; align-items: center; justify-content: space-between; padding: 0 4px 8px; }
+  .dp-title { font: inherit; font-size: 16px; font-weight: 650; letter-spacing: -.01em; border: 0; background: none; color: var(--color-fg); cursor: pointer; display: inline-flex; align-items: center; gap: 4px; padding: 4px 2px; border-radius: 6px; }
+  .dp-title svg { width: 14px; height: 14px; color: var(--dr-teal); transition: transform .2s; }
+  .dp.years .dp-title svg { transform: rotate(90deg); }
+  .dp-title b { font-weight: inherit; }
+  .dp-title b.on { color: var(--dr-teal); }
+  .dp-arrows { display: flex; gap: 6px; }
+  .dp-arrows button { width: 30px; height: 30px; border: 0; border-radius: 50%; background: none; color: var(--dr-teal); cursor: pointer; display: grid; place-items: center; }
+  .dp-arrows button:hover { background: color-mix(in srgb, var(--dr-teal) 10%, transparent); }
+  .dp-arrows button:disabled { color: var(--color-fg-muted); opacity: .35; cursor: default; background: none; }
+  .dp-arrows svg { width: 18px; height: 18px; }
+  .dp-wd, .dp-grid { display: grid; grid-template-columns: repeat(7, 1fr); text-align: center; }
+  .dp-wd span { font-size: 11px; font-weight: 600; color: var(--color-fg-muted); text-transform: uppercase; padding: 2px 0 6px; }
+  .dp-grid button { font: inherit; font-size: 17px; font-variant-numeric: tabular-nums; aspect-ratio: 1; width: 100%; max-width: 40px; justify-self: center; border: 0; border-radius: 50%; background: none; color: var(--color-fg); cursor: pointer; transition: background .12s, transform .1s; position: relative; }
+  .dp-grid button.has::after { content: ""; position: absolute; left: 50%; bottom: 4px; width: 4px; height: 4px; margin-left: -2px; border-radius: 50%; background: var(--dr-teal); }
+  .dp-grid button.sel::after { background: #fff; }
+  .dp-grid button:hover:not(:disabled):not(.sel) { background: color-mix(in srgb, var(--color-fg) 7%, transparent); }
+  .dp-grid button:active:not(:disabled) { transform: scale(.92); }
+  .dp-grid button.today { color: var(--dr-teal); font-weight: 650; }
+  .dp-grid button.sel { background: var(--dr-teal); color: #fff; font-weight: 650; }
+  .dp-grid button:disabled { color: var(--color-fg-muted); opacity: .35; cursor: default; }
+  .dp-months { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; padding: 4px 2px 6px; }
+  .dp-months button { font: inherit; font-size: 15px; padding: 12px 0; border: 0; border-radius: 10px; background: color-mix(in srgb, var(--color-fg) 4%, transparent); color: var(--color-fg); cursor: pointer; }
+  .dp-months button.sel { background: var(--dr-teal); color: #fff; font-weight: 650; }
+  .dp-months button:disabled { opacity: .35; cursor: default; }
+  .dp-hint { margin: 6px 4px 0; font-size: 12px; color: var(--color-fg-muted); line-height: 1.4; }
+  .dp-foot { display: flex; justify-content: space-between; align-items: center; border-top: 1px solid color-mix(in srgb, var(--color-fg) 8%, transparent); margin-top: 8px; padding: 8px 4px 0; }
+  .dp-foot button { font: inherit; font-size: 15px; border: 0; background: none; color: var(--dr-teal); cursor: pointer; padding: 4px 6px; border-radius: 6px; }
+  .dp-foot button:hover:not(:disabled) { background: color-mix(in srgb, var(--dr-teal) 10%, transparent); }
+  .dp-foot button:disabled { opacity: .35; cursor: default; }
+  .dp-foot button.strong { font-weight: 650; }
+  .dp-shade { display: none; }
+  .dr-past { display: none; align-items: center; gap: 6px; font-size: var(--cds-font-size-caption); color: var(--dr-teal); background: color-mix(in srgb, var(--dr-teal) 10%, var(--color-panel)); border-radius: 999px; padding: 4px 10px; margin-top: 8px; width: fit-content; }
+  .dr-past.on { display: inline-flex; }
+  .dr-past.err { color: var(--color-bad); background: color-mix(in srgb, var(--color-bad) 10%, var(--color-panel)); }
+  .dr-past button { font: inherit; border: 0; background: none; color: inherit; text-decoration: underline; cursor: pointer; padding: 0; }
+  @media (max-width: 600px) {
+    .dp { position: fixed; left: 0; right: 0; top: auto; bottom: 0; width: auto; border-radius: 22px 22px 0 0; padding: 10px 16px calc(16px + env(safe-area-inset-bottom));
+      transform-origin: bottom center; animation: dp-up .28s cubic-bezier(.2,.9,.3,1); }
+    .dp::before { content: ""; display: block; width: 38px; height: 5px; border-radius: 3px; background: color-mix(in srgb, var(--color-fg) 22%, transparent); margin: 0 auto 12px; }
+    .dp-grid button { max-width: 46px; font-size: 19px; }
+    .dp-shade { display: block; position: fixed; inset: 0; z-index: 29; background: rgba(10,15,40,.28); animation: dp-fade .2s; }
+    .dp-shade[hidden] { display: none; }
+    @keyframes dp-up { from { transform: translateY(100%); } to { transform: none; } }
+    @keyframes dp-fade { from { opacity: 0; } }
+  }
 
   .dr-card { background: var(--color-panel); border: 1px solid var(--color-border-line); box-shadow: var(--dr-shadow); border-radius: 16px; padding: var(--cds-pad-lg); min-width: 0; display: grid; gap: var(--cds-gap-md); align-content: start; }
   .dr-card h2 { font-size: var(--cds-font-size-body); font-weight: 650; margin: 0; }
@@ -272,6 +333,7 @@
     <header class="dr-top" id="overview">
       <div>
         <h1>Доброе утро!</h1>
+        <div class="dr-past" id="dr-past"><span id="dr-past-text">Отчёт за прошлую дату</span> · <button type="button" id="dr-past-back">вернуться к последнему</button></div>
         <p data-read lang="ru">Вчера (<span data-draw="yday">—</span>) закрыто <b data-draw="t-done" data-source="totals" data-field="done_yday">—</b> задач при плане <b data-draw="t-plan" data-source="totals" data-field="plan">—</b>, просрочено <b data-draw="t-over" data-source="totals" data-field="overdue">—</b>, клиенты ждут ответа в <b data-draw="t-chats" data-source="totals" data-field="unanswered">—</b> чатах WhatsApp.</p>
       </div>
       <div class="dr-tools">
@@ -279,7 +341,11 @@
         <button type="button" data-theme-set="light" aria-pressed="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></svg>Светлая</button>
         <button type="button" data-theme-set="dark" aria-pressed="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="M20 14.5A8 8 0 0 1 9.5 4a8 8 0 1 0 10.5 10.5z"/></svg>Тёмная</button>
       </div>
-      <span class="dr-date"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4"/></svg><span data-draw="asof">—</span></span>
+      <div class="dr-datewrap">
+        <button type="button" class="dr-date" id="dp-open" aria-haspopup="dialog" aria-expanded="false" title="Выбрать дату отчёта"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4"/></svg><span data-draw="asof">—</span><svg class="chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9l6 6 6-6"/></svg></button>
+        <div class="dp-shade" id="dp-shade" hidden></div>
+        <div class="dp" id="dp" role="dialog" aria-label="Выбор даты отчёта" hidden></div>
+      </div>
       </div>
     </header>
 
@@ -712,13 +778,126 @@
     const id = (a.getAttribute('href') || '').slice(1);
     if (id && dash.setLink) dash.setLink(id);
   }));
+
+  // ===== Выбор даты отчёта (как в iOS / macOS) =====
+  // Страница-обёртка может задать window.reportDates (дни, за которые есть архив отчёта)
+  // и window.reportLoad(date) — загрузку отчёта за день. Без них доступна только текущая дата.
+  (function () {
+    const pop = document.getElementById('dp'), shade = document.getElementById('dp-shade'), btn = document.getElementById('dp-open');
+    if (!pop || !btn) return;
+    const MONTHS = ['Январь', 'Февраль', 'Март', 'Апрель', 'Май', 'Июнь', 'Июль', 'Август', 'Сентябрь', 'Октябрь', 'Ноябрь', 'Декабрь'];
+    const MONTHS_S = ['Янв', 'Фев', 'Мар', 'Апр', 'Май', 'Июн', 'Июл', 'Авг', 'Сен', 'Окт', 'Ноя', 'Дек'];
+    const iso = d3.utcFormat('%Y-%m-%d');
+    const addDays = (s, n) => { const d = parseDay(s); d.setUTCDate(d.getUTCDate() + n); return iso(d); };
+    const shown = () => { const d = dayAt(0); return d ? iso(d) : null; };
+    let latest = null;
+    const dates = () => {
+      const cur = shown(); if (cur && (!latest || cur > latest)) latest = cur;
+      const list = new Set(Array.isArray(window.reportDates) ? window.reportDates : []);
+      if (latest) list.add(latest);
+      return [...list].sort();
+    };
+    const has = (s) => dates().includes(s);
+    let view, mode = 'days', current = null;
+
+    const ICON = (d) => `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="${d}"/></svg>`;
+    function render() {
+      const all = dates(), first = all[0] || current, last = all[all.length - 1] || current;
+      const y = view.getUTCFullYear(), m = view.getUTCMonth(), ym = y * 12 + m;
+      const fd = parseDay(first), ld = parseDay(last), today = iso(new Date());
+      const fym = fd.getUTCFullYear() * 12 + fd.getUTCMonth(), lym = ld.getUTCFullYear() * 12 + ld.getUTCMonth();
+      const canPrev = mode === 'days' ? ym > fym : y > fd.getUTCFullYear();
+      const canNext = mode === 'days' ? ym < lym : y < ld.getUTCFullYear();
+      pop.className = 'dp' + (mode === 'years' ? ' years' : '');
+      let h = `<div class="dp-head"><button type="button" class="dp-title" data-act="mode" aria-label="Выбрать месяц">` +
+        (mode === 'days' ? `<b>${MONTHS[m]} ${y}</b>` : `<b class="on">${y}</b>`) + ICON('M9 6l6 6-6 6') + `</button>` +
+        `<div class="dp-arrows"><button type="button" data-act="prev" aria-label="Назад" ${canPrev ? '' : 'disabled'}>${ICON('M15 6l-6 6 6 6')}</button>` +
+        `<button type="button" data-act="next" aria-label="Вперёд" ${canNext ? '' : 'disabled'}>${ICON('M9 6l6 6-6 6')}</button></div></div>`;
+      if (mode === 'days') {
+        h += '<div class="dp-wd">' + ['Пн', 'Вт', 'Ср', 'Чт', 'Пт', 'Сб', 'Вс'].map((d) => `<span>${d}</span>`).join('') + '</div><div class="dp-grid">';
+        const lead = (new Date(Date.UTC(y, m, 1)).getUTCDay() + 6) % 7, days = new Date(Date.UTC(y, m + 1, 0)).getUTCDate();
+        for (let i = 0; i < lead; i++) h += '<span></span>';
+        for (let d = 1; d <= days; d++) {
+          const s = iso(new Date(Date.UTC(y, m, d))), ok = has(s);
+          const cls = [s === current ? 'sel' : '', s === today ? 'today' : '', ok ? 'has' : ''].filter(Boolean).join(' ');
+          h += `<button type="button" data-day="${s}" class="${cls}" ${ok ? '' : 'disabled'} aria-label="${d} ${MON[m]} ${y}${ok ? '' : ', нет отчёта'}"${s === current ? ' aria-current="date"' : ''}>${d}</button>`;
+        }
+        h += '</div>';
+      } else {
+        h += '<div class="dp-months">' + MONTHS_S.map((n, i) => {
+          const pre = `${y}-${String(i + 1).padStart(2, '0')}`;
+          return `<button type="button" data-month="${i}" class="${current && current.startsWith(pre) ? 'sel' : ''}" ${all.some((s) => s.startsWith(pre)) ? '' : 'disabled'}>${n}</button>`;
+        }).join('') + '</div>';
+      }
+      h += `<p class="dp-hint">Точкой отмечены дни, за которые сохранён отчёт.${all.length ? ' Архив ведётся с ' + fmtLong(first) + '.' : ''}</p>`;
+      const prevDay = all.filter((s) => s < (current || last)).pop();
+      h += `<div class="dp-foot"><button type="button" data-act="prevday" ${prevDay ? '' : 'disabled'}>‹ Предыдущий</button><button type="button" class="strong" data-act="last">Последний</button></div>`;
+      pop.innerHTML = h;
+    }
+    function fmtLong(s) { const d = parseDay(s); return `${d.getUTCDate()} ${MON[d.getUTCMonth()]} ${d.getUTCFullYear()}`; }
+    function open() {
+      current = shown() || dates().pop(); if (!current) return;
+      const c = parseDay(current); view = new Date(Date.UTC(c.getUTCFullYear(), c.getUTCMonth(), 1)); mode = 'days';
+      render(); pop.hidden = false; shade.hidden = false; btn.setAttribute('aria-expanded', 'true');
+      const f = pop.querySelector('.sel') || pop.querySelector('.dp-grid button:not(:disabled)'); if (f) f.focus({preventScroll: true});
+    }
+    function close() { pop.hidden = true; shade.hidden = true; btn.setAttribute('aria-expanded', 'false'); }
+    const past = document.getElementById('dr-past'), pastText = document.getElementById('dr-past-text');
+    async function pick(date) {
+      close();
+      if (date === shown()) return;
+      if (typeof window.reportLoad !== 'function') return;
+      btn.classList.add('busy');
+      try {
+        await window.reportLoad(date);
+        dash.redraw();
+        past.classList.remove('err');
+        pastText.textContent = 'Отчёт за ' + fmtLong(date);
+        past.classList.toggle('on', date !== latest);
+      } catch (e) {
+        past.classList.add('err', 'on'); pastText.textContent = 'Не удалось открыть отчёт за ' + fmtLong(date);
+      } finally { btn.classList.remove('busy'); btn.focus({preventScroll: true}); }
+    }
+
+    btn.addEventListener('click', (e) => { e.stopPropagation(); pop.hidden ? open() : close(); });
+    shade.addEventListener('click', close);
+    pop.addEventListener('click', (e) => {
+      e.stopPropagation();
+      const t = e.target.closest('button'); if (!t || t.disabled) return;
+      if (t.dataset.day) return pick(t.dataset.day);
+      if (t.dataset.month) { view = new Date(Date.UTC(view.getUTCFullYear(), +t.dataset.month, 1)); mode = 'days'; return render(); }
+      const a = t.dataset.act;
+      if (a === 'mode') mode = mode === 'days' ? 'years' : 'days';
+      if (a === 'prev' || a === 'next') {
+        const s = a === 'prev' ? -1 : 1;
+        view = mode === 'days' ? new Date(Date.UTC(view.getUTCFullYear(), view.getUTCMonth() + s, 1)) : new Date(Date.UTC(view.getUTCFullYear() + s, view.getUTCMonth(), 1));
+      }
+      if (a === 'last') return pick(dates().pop());
+      if (a === 'prevday') return pick(dates().filter((s) => s < current).pop());
+      render();
+    });
+    document.addEventListener('click', (e) => { if (!pop.hidden && !pop.contains(e.target)) close(); });
+    document.addEventListener('keydown', (e) => {
+      if (pop.hidden) return;
+      if (e.key === 'Escape') { close(); btn.focus(); return; }
+      const t = document.activeElement;
+      if (!t || !t.dataset || !t.dataset.day) return;
+      const step = {ArrowLeft: -1, ArrowRight: 1, ArrowUp: -7, ArrowDown: 7}[e.key];
+      if (!step) return;
+      e.preventDefault();
+      const nd = addDays(t.dataset.day, step), d = parseDay(nd);
+      if (d.getUTCMonth() !== view.getUTCMonth() || d.getUTCFullYear() !== view.getUTCFullYear()) { view = new Date(Date.UTC(d.getUTCFullYear(), d.getUTCMonth(), 1)); render(); }
+      const nb = pop.querySelector(`[data-day="${nd}"]`); if (nb) nb.focus();
+    });
+    document.getElementById('dr-past-back').addEventListener('click', () => pick(dates().pop()));
+  })();
 </script>
 
 </div>
 <script>
   const b64 = (s) => Uint8Array.from(atob(s), (c) => c.charCodeAt(0));
-  async function unlock(pw) {
-    const r = await fetch('data.enc?v=' + Date.now(), {cache: 'no-store'});
+  async function unlock(pw, file) {
+    const r = await fetch((file || 'data.enc') + '?v=' + Date.now(), {cache: 'no-store'});
     if (!r.ok) throw new Error('Файл с данными не найден.');
     const e = await r.json();
     const base = await crypto.subtle.importKey('raw', new TextEncoder().encode(pw), 'PBKDF2', false, ['deriveKey']);
@@ -734,7 +913,19 @@
     const btn = document.getElementById('pw-go'), err = document.getElementById('pw-err');
     btn.disabled = true; btn.textContent = 'Проверяю…'; err.textContent = '';
     try {
-      const d = await unlock(document.getElementById('pw').value);
+      const pw = document.getElementById('pw').value;
+      const d = await unlock(pw);
+      const dates = d._dates || []; delete d._dates;
+      const latest = d;
+      // календарь: архив отчётов по дням (days/ГГГГ-ММ-ДД.enc, тот же пароль)
+      window.reportDates = dates;
+      window.reportLoad = async (date) => {
+        const last = latest.daily && latest.daily.length ? latest.daily[latest.daily.length - 1].date : null;
+        const x = date === last ? latest : await unlock(pw, 'days/' + date + '.enc');
+        delete x._dates;
+        Object.keys(DATA).forEach((k) => delete DATA[k]);
+        Object.assign(DATA, x);
+      };
       Object.assign(DATA, d);
       document.getElementById('lock').hidden = true;
       document.getElementById('dash-root').hidden = false;

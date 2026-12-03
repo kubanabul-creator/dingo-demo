@@ -85,8 +85,8 @@ TAIL = r'''
 </div>
 <script>
   const b64 = (s) => Uint8Array.from(atob(s), (c) => c.charCodeAt(0));
-  async function unlock(pw) {
-    const r = await fetch('data.enc?v=' + Date.now(), {cache: 'no-store'});
+  async function unlock(pw, file) {
+    const r = await fetch((file || 'data.enc') + '?v=' + Date.now(), {cache: 'no-store'});
     if (!r.ok) throw new Error('Файл с данными не найден.');
     const e = await r.json();
     const base = await crypto.subtle.importKey('raw', new TextEncoder().encode(pw), 'PBKDF2', false, ['deriveKey']);
@@ -102,7 +102,19 @@ TAIL = r'''
     const btn = document.getElementById('pw-go'), err = document.getElementById('pw-err');
     btn.disabled = true; btn.textContent = 'Проверяю…'; err.textContent = '';
     try {
-      const d = await unlock(document.getElementById('pw').value);
+      const pw = document.getElementById('pw').value;
+      const d = await unlock(pw);
+      const dates = d._dates || []; delete d._dates;
+      const latest = d;
+      // календарь: архив отчётов по дням (days/ГГГГ-ММ-ДД.enc, тот же пароль)
+      window.reportDates = dates;
+      window.reportLoad = async (date) => {
+        const last = latest.daily && latest.daily.length ? latest.daily[latest.daily.length - 1].date : null;
+        const x = date === last ? latest : await unlock(pw, 'days/' + date + '.enc');
+        delete x._dates;
+        Object.keys(DATA).forEach((k) => delete DATA[k]);
+        Object.assign(DATA, x);
+      };
       Object.assign(DATA, d);
       document.getElementById('lock').hidden = true;
       document.getElementById('dash-root').hidden = false;
