@@ -294,6 +294,16 @@
   .dr-feed small { color: var(--color-fg-muted); font-size: var(--cds-font-size-caption); display: block; overflow-wrap: anywhere; }
   .dr-feed .age { font-size: var(--cds-font-size-caption); white-space: nowrap; text-align: right; }
 
+  .ov-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(230px, 1fr)); gap: var(--cds-gap-md); }
+  .ov-card { color: inherit; text-decoration: none; gap: 6px !important; transition: border-color .15s; }
+  .ov-card:hover { border-color: var(--dr-teal); }
+  .ov-card h3 { margin: 0; font-size: var(--cds-font-size-body); font-weight: 650; display: flex; justify-content: space-between; gap: 8px; }
+  .ov-card h3 span { color: var(--dr-teal); font-weight: 600; font-size: var(--cds-font-size-caption); white-space: nowrap; }
+  .ov-big { font-size: 26px; font-weight: 700; font-variant-numeric: tabular-nums; line-height: 1.1; }
+  .ov-big small { font-size: var(--cds-font-size-caption); font-weight: 500; color: var(--color-fg-muted); margin-left: 6px; }
+  .ov-big.bad { color: var(--color-bad); }
+  .ov-card ul { list-style: none; margin: 0; padding: 0; display: grid; gap: 3px; color: var(--color-fg-muted); font-size: var(--cds-font-size-caption); line-height: 1.4; }
+  .ov-card li { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
   .th-stats { display: grid; grid-template-columns: repeat(auto-fit, minmax(140px, 1fr)); gap: var(--cds-gap-sm); }
   .th-stat { background: var(--dr-soft); border-radius: 12px; padding: 10px 12px; display: grid; gap: 2px; }
   .th-stat b { font-size: 22px; font-variant-numeric: tabular-nums; }
@@ -399,6 +409,8 @@
         <span class="foot">нет следующего шага</span>
       </div>
     </section>
+
+    <section class="ov-grid" data-page="overview" aria-label="Сводка по разделам" data-draw="ov"></section>
 
     <div class="dr-row r21">
       <section class="dr-card" id="activity" data-page="activity">
@@ -830,6 +842,58 @@
     }
   });
 
+  // ===== Обзор: сводка по всем разделам, карточка открывает раздел =====
+  dash.draw('ov', (box) => {
+    box.replaceChildren();
+    const ok = (id) => { const g = dash.data(id); return g.status === 'ok' ? g.data : null; };
+    const cards = [];
+    const mg = ok('managers');
+    if (mg) {
+      const w = mg.filter((m) => m.leads_active || m.tasks_open);
+      const done = d3.sum(mg, (m) => m.tasks_done_yday), plan = d3.sum(w, (m) => m.plan_tasks);
+      cards.push(['team', 'Команда', nf(done), `из ${nf(plan)} задач вчера`, done < plan,
+        mg.map((m) => m.leads_active || m.tasks_open ? `${m.manager}: ${nf(m.tasks_overdue)} просрочено, ${nf(m.msgs_out_yday)} сообщ.` : `${m.manager}: нет сделок`)]);
+    }
+    const dl = ok('daily');
+    if (dl && dl.length > 1) {
+      const y = dl[dl.length - 2], wk = dl.slice(-8, -1);
+      cards.push(['activity', 'Активность', nf(y.msgs_out ?? 0), 'сообщений вчера', false,
+        [`Получено: ${nf(y.msgs_in ?? 0)} · задач закрыто: ${nf(y.tasks_done)}`,
+         `За 7 дней: ${nf(d3.sum(wk, (r) => r.msgs_out || 0))} сообщ., ${nf(d3.sum(wk, (r) => r.tasks_done))} задач`]]);
+    }
+    const fn = ok('funnel');
+    if (fn) {
+      const st = (n) => d3.sum(fn.filter((r) => r.stage === n), (r) => r.leads);
+      const active = mg ? d3.sum(mg, (m) => m.leads_active) : null;
+      cards.push(['funnel', 'Воронка', active == null ? '—' : nf(active), 'сделок в работе', false,
+        [`Согласны: ${nf(st('Согласен'))}`, `Продано: ${nf(st('Успешно реализовано'))}`]]);
+    }
+    const is = ok('issues');
+    if (is) {
+      const hot = is.filter((r) => r.urgent).length;
+      const by = d3.rollups(is, (v) => v.length, (r) => r.kind).sort((a, b) => b[1] - a[1]);
+      cards.push(['issues', 'Исправить', nf(is.length), `пунктов · ${nf(hot)} горят`, hot > 0, by.map(([k, n]) => `${k}: ${n}`)]);
+    }
+    const th = typeof thData === 'function' ? thData() : null;
+    if (th) {
+      cards.push(['threads', 'Threads', nf(th.unanswered_n), 'веток без ответа', th.seek_unanswered_n > 0,
+        [`Из них ищут жильё: ${nf(th.seek_unanswered_n)}`, `Найдено сегодня: ${nf(th.found_today)} · ответили: ${nf(th.answered_today)}`]]);
+    }
+    const qs = ok('questions');
+    if (qs) cards.push(['questions', 'Вопросы', nf(qs.length), 'вопросов команде', false, qs.slice(0, 2).map((q) => q.text)]);
+
+    cards.forEach(([id, title, big, unit, bad, lines]) => {
+      const a = document.createElement('a'); a.className = 'dr-card ov-card'; a.href = '#' + id;
+      const h = document.createElement('h3'); const go = document.createElement('span'); go.textContent = 'Открыть →';
+      h.append(title, go);
+      const b = document.createElement('div'); b.className = 'ov-big' + (bad ? ' bad' : '');
+      const u = document.createElement('small'); u.textContent = unit; b.append(big, u);
+      const ul = document.createElement('ul');
+      lines.slice(0, 4).forEach((t) => { const li = document.createElement('li'); li.textContent = t; li.title = t; ul.append(li); });
+      a.append(h, b, ul); box.append(a);
+    });
+  });
+
   function copyText(text, btn) {
     const orig = btn.textContent;
     const done = () => { btn.textContent = 'Скопировано'; setTimeout(() => { btn.textContent = orig; }, 1500); };
@@ -893,13 +957,15 @@
     if (scroll) window.scrollTo(0, 0);
   }
   const pageFromHash = () => decodeURIComponent((location.hash || '').slice(1));
-  document.querySelectorAll('a[href^="#"]').forEach((a) => a.addEventListener('click', (ev) => {
+  document.addEventListener('click', (ev) => {
+    const a = ev.target.closest && ev.target.closest('a[href^="#"]');
+    if (!a) return;
     const id = a.getAttribute('href').slice(1);
     if (!PAGES.includes(id)) return;
     ev.preventDefault();
     if (pageFromHash() !== id) history.pushState(null, '', '#' + id);
     showPage(id, true);
-  }));
+  });
   window.addEventListener('popstate', () => showPage(pageFromHash(), true));
   window.showReportPage = () => showPage(pageFromHash(), false);
   showPage(pageFromHash(), false);
