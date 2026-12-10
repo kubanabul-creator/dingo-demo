@@ -38,6 +38,9 @@ def encrypt(obj: dict, path: Path) -> None:
 data = {}
 for name in ["managers", "daily", "funnel", "issues", "questions"]:
     data[name] = json.loads((OUT / f"{name}.json").read_text(encoding="utf-8"))["rows"]
+# Threads (таблица маркетологов, threads.py) — необязательно: в старых днях архива его нет
+if (OUT / "threads.json").exists():
+    data["threads"] = json.loads((OUT / "threads.json").read_text(encoding="utf-8"))["rows"]
 
 # день отчёта — последний день графика (дата сбора по Бишкеку)
 day = data["daily"][-1]["date"]
