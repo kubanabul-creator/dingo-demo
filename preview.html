@@ -242,6 +242,7 @@
   .dr-badge.warn { background: color-mix(in srgb, var(--color-warn) 16%, var(--color-panel)); color: var(--color-warn); }
   .dr-badge.flat { background: var(--dr-soft); color: var(--color-fg-muted); }
 
+  .dr-row.one { grid-template-columns: minmax(0, 1fr) !important; }
   .dr-row { display: grid; gap: var(--cds-gap-lg); grid-template-columns: minmax(0, 1fr); }
   @media (min-width: 900px) { .dr-row.r21 { grid-template-columns: minmax(0, 1.6fr) minmax(0, 1fr); } .dr-row.r12 { grid-template-columns: minmax(0, 1fr) minmax(0, 1.6fr); } .dr-row.r11 { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); } }
 
@@ -365,7 +366,7 @@
       </div>
     </header>
 
-    <section class="dr-kpis" aria-label="Главные показатели">
+    <section class="dr-kpis" aria-label="Главные показатели" data-page="overview">
       <div class="dr-card dr-kpi">
         <span class="dr-ic green"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></span>
         <span class="lbl">Задач закрыто вчера</span>
@@ -400,14 +401,14 @@
     </section>
 
     <div class="dr-row r21">
-      <section class="dr-card" id="activity">
+      <section class="dr-card" id="activity" data-page="activity">
         <div class="dr-head"><h2>Активность команды</h2><span class="dr-pill">Последние 14 дней</span></div>
         <div class="dr-legend"><span><i data-draw="lg0"></i>Сообщений отправлено</span><span><i data-draw="lg1"></i>Сообщений получено</span><span><i data-draw="lg2"></i>Задач закрыто</span></div>
         <div class="dr-chart" data-draw="chart" data-source="daily"></div>
         <p class="dr-note">Наведите на график, чтобы увидеть значения за день.</p>
       </section>
 
-      <section class="dr-card" id="funnel">
+      <section class="dr-card" id="funnel" data-page="funnel">
         <div class="dr-head"><h2>Воронка «Динго — объекты»</h2><small>сделок на этапе</small></div>
         <div class="dr-funnel" data-draw="funnel" data-source="funnel"></div>
         <p class="dr-note">После «Согласен» этапов нет, поэтому согласившиеся объекты дальше не отслеживаются.</p>
@@ -415,7 +416,7 @@
     </div>
 
     <div class="dr-row r12">
-      <section class="dr-card" id="stages">
+      <section class="dr-card" id="stages" data-page="funnel">
         <div class="dr-head"><h2>Сделки по этапам</h2><small>доля от всех сделок</small></div>
         <div class="dr-donutwrap">
           <div class="dr-donut" data-draw="donut" data-source="funnel"></div>
@@ -423,7 +424,7 @@
         </div>
       </section>
 
-      <section class="dr-card" id="team">
+      <section class="dr-card" id="team" data-page="team">
         <div class="dr-head"><h2>Команда: план и факт за вчера</h2><span class="dr-pill">Вчера</span></div>
         <div class="dr-wrap">
           <table data-source="managers" data-row-key="manager">
@@ -443,12 +444,12 @@
       </section>
     </div>
 
-    <section class="dr-card" id="issues">
+    <section class="dr-card" id="issues" data-page="issues">
       <div class="dr-head"><h2><span class="dr-kb-mark"></span>Что исправить сегодня</h2><small data-draw="issues-n" data-source="issues">—</small></div>
       <div class="dr-kanban" data-draw="issues" data-source="issues"></div>
     </section>
 
-    <section class="dr-card" id="threads">
+    <section class="dr-card" id="threads" data-page="threads">
       <div class="dr-head"><h2>Threads: ветки для ответа</h2><small data-draw="th-upd" data-source="threads">—</small></div>
       <div class="th-stats" data-draw="th-stats" data-source="threads"></div>
       <div class="th-grid">
@@ -466,14 +467,14 @@
     </section>
 
     <div class="dr-row">
-      <section class="dr-card" id="questions">
+      <section class="dr-card" id="questions" data-page="questions">
         <div class="dr-head"><h2>Вопросы команде</h2><button class="dr-btn main" type="button" id="copy-all">Скопировать все</button></div>
         <p class="dr-note">Готовый текст для WhatsApp. Завтра отчёт покажет, исправили ли.</p>
         <ul class="dr-qs" data-draw="qs" data-source="questions"></ul>
       </section>
     </div>
 
-    <details id="how">
+    <details id="how" data-page="overview">
       <summary>Как считается отчёт</summary>
       <ul>
         <li>Данные каждый день в 9:00 собирает скрипт из amoCRM (только чтение): сделки, задачи, события за 14 дней.</li>
@@ -875,11 +876,33 @@
     }));
   })();
 
-  document.querySelectorAll('.dr-nav a').forEach((a) => a.addEventListener('click', () => {
-    document.querySelectorAll('.dr-nav a').forEach((o) => o.classList.toggle('on', o === a));
-    const id = (a.getAttribute('href') || '').slice(1);
-    if (id && dash.setLink) dash.setLink(id);
+  // Разделы — отдельные страницы: показываем только выбранный, адрес #раздел, «Назад» работает
+  const PAGES = ['overview', 'team', 'activity', 'funnel', 'issues', 'threads', 'questions'];
+  function showPage(id, scroll) {
+    if (!PAGES.includes(id)) id = 'overview';
+    document.querySelectorAll('[data-page]').forEach((el) => { el.hidden = el.dataset.page !== id; });
+    document.querySelectorAll('.dr-row').forEach((row) => {
+      const kids = [...row.children];
+      const shown = kids.filter((k) => !k.hidden);
+      row.hidden = kids.length > 0 && shown.length === 0;
+      row.classList.toggle('one', shown.length === 1);
+    });
+    document.querySelectorAll('.dr-nav a').forEach((o) => o.classList.toggle('on', o.getAttribute('href') === '#' + id));
+    if (dash.redraw) dash.redraw();
+    if (dash.setLink) dash.setLink(id);
+    if (scroll) window.scrollTo(0, 0);
+  }
+  const pageFromHash = () => decodeURIComponent((location.hash || '').slice(1));
+  document.querySelectorAll('a[href^="#"]').forEach((a) => a.addEventListener('click', (ev) => {
+    const id = a.getAttribute('href').slice(1);
+    if (!PAGES.includes(id)) return;
+    ev.preventDefault();
+    if (pageFromHash() !== id) history.pushState(null, '', '#' + id);
+    showPage(id, true);
   }));
+  window.addEventListener('popstate', () => showPage(pageFromHash(), true));
+  window.showReportPage = () => showPage(pageFromHash(), false);
+  showPage(pageFromHash(), false);
 
   // ===== Выбор даты отчёта (как в iOS / macOS) =====
   // Страница-обёртка может задать window.reportDates (дни, за которые есть архив отчёта)
